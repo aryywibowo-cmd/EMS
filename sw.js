@@ -2,6 +2,29 @@
 // dan menerima notifikasi (Firebase Cloud Messaging) walaupun aplikasi ditutup.
 // Data selalu diambil langsung dari Google Apps Script (tidak di-cache).
 
+// ---- Notifikasi diketuk: buka EMS langsung di menu tujuannya ----
+// Didaftarkan SEBELUM Firebase, lalu stopImmediatePropagation: penanganan bawaan Firebase
+// (yang membuka jendela baru tanpa membawa menu tujuan) tidak ikut berjalan.
+function emsLinkNotif(n) {
+  var d = (n && n.data) || {}, f = d.FCM_MSG || {};
+  return d.link || (f.data && f.data.link) || (f.fcmOptions && f.fcmOptions.link) || (f.notification && f.notification.click_action) || './';
+}
+self.addEventListener('notificationclick', function(e) {
+  e.stopImmediatePropagation();
+  e.notification.close();
+  var link = new URL(emsLinkNotif(e.notification), self.registration.scope).href;
+  var tab = ''; try { tab = new URL(link).searchParams.get('tab') || ''; } catch (x) {}
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function(list) {
+    var scope = self.registration.scope;
+    var ada = list.filter(function(c) { return c.url && c.url.indexOf(scope) === 0; })[0];
+    if (ada) {   // EMS sudah terbuka: langsung pindah ke menu tujuan tanpa memuat ulang
+      ada.postMessage({ type: 'ems-buka', tab: tab });
+      return ada.focus().catch(function() { return self.clients.openWindow(link); });
+    }
+    return self.clients.openWindow(link);   // EMS tertutup: buka di menu tujuan (?tab=...)
+  }));
+});
+
 // ---- Notifikasi (Firebase Cloud Messaging) ----
 try {
   importScripts('firebase-config.js',
@@ -13,17 +36,7 @@ try {
   }
 } catch (e) { /* tanpa internet / belum disiapkan: aplikasi tetap jalan tanpa notifikasi */ }
 
-// Notifikasi diketuk: buka (atau fokuskan) EMS di menu terkait
-self.addEventListener('notificationclick', function(e) {
-  var link = (e.notification && e.notification.data && (e.notification.data.link || (e.notification.data.FCM_MSG && e.notification.data.FCM_MSG.data && e.notification.data.FCM_MSG.data.link))) || './';
-  e.notification.close();
-  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function(list) {
-    for (var i = 0; i < list.length; i++) { if ('focus' in list[i]) { list[i].navigate(link).catch(function() {}); return list[i].focus(); } }
-    return self.clients.openWindow(link);
-  }));
-});
-
-var CACHE = 'ems-shell-v4';
+var CACHE = 'ems-shell-v5';
 var SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
 
 self.addEventListener('install', function(e) {
