@@ -1,7 +1,7 @@
 {
-  "name": "EMS - Employee Monitoring System",
-  "short_name": "EMS",
-  "description": "Employee Monitoring System - Plaza Toyota Tendean",
+  "name": "Kinerja+ - Easy Management System",
+  "short_name": "Kinerja+",
+  "description": "Kinerja+ - Easy Management System",
   "lang": "id",
   "start_url": "./",
   "scope": "./",
