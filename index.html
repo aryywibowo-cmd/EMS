@@ -90,6 +90,10 @@
   // ALAMAT WEB APP (Google Apps Script). Ganti di sini bila deployment berubah.
   // =====================================================================
   var APP_URL = 'https://script.google.com/macros/s/AKfycbwtrdBuY-YHKkA6je_V6IlL1aOHJyWdqE3mvqXHUnSyr3bIs2nM4kei7O-9XxBF1TlM_g/exec';
+  // Pintu depan Cloudflare Worker (IP asli tercatat di Log Keamanan). Isi alamat Worker, mis.
+  // 'https://kinerja-plus.namaakun.workers.dev'. Kosong = langsung ke Google Apps Script seperti dulu.
+  var PINTU_URL = 'https://kinerja-plus.ary-ywibowo.workers.dev';
+  var SERVER_URL = PINTU_URL || APP_URL;
   var BATAS_TUNGGU = 25000;   // ms sebelum dianggap gagal memuat
 
   var splash = document.getElementById('splash');
@@ -122,7 +126,7 @@
       } });
     }
     window.google = { script: { run: runner(null, null), host: { close: function() {} } } };
-  } + ')(' + JSON.stringify(APP_URL) + ');';
+  } + ')(' + JSON.stringify(SERVER_URL) + ');';
 
   var HEAD_TAMBAHAN =
     '<meta name="theme-color" content="#0e2a1b">' +
@@ -148,7 +152,7 @@
     document.getElementById('aksi').style.display = 'none';
     statusEl.innerText = 'Memuat aplikasi...';
     var q = location.search.replace(/^\?/, '');
-    var url = APP_URL + '?view=raw' + (q ? '&' + q : '') + '&r=' + Date.now();
+    var url = SERVER_URL + '?view=raw' + (q ? '&' + q : '') + '&r=' + Date.now();
     timer = setTimeout(function() { if (!sudahMuat) gagal('Aplikasi lambat merespons. Coba lagi atau buka di browser.'); }, BATAS_TUNGGU);
     fetch(url, { credentials: 'omit', redirect: 'follow', cache: 'no-store' })
       .then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
