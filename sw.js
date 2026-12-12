@@ -36,7 +36,7 @@ try {
   }
 } catch (e) { /* tanpa internet / belum disiapkan: aplikasi tetap jalan tanpa notifikasi */ }
 
-var CACHE = 'ems-shell-v6';
+var CACHE = 'ems-shell-v7';
 var SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
 
 self.addEventListener('install', function(e) {
